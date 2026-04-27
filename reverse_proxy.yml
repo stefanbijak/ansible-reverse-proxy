@@ -1,0 +1,30 @@
+---
+  name: Setup NGINX reverse proxy with ansible
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Install NGINX
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: yes
+
+    - name: Deploy reverse proxy configuration
+      ansible.builtin.template:
+        src: reverse_proxy.conf.j2
+        dest: "/etc/nginx/sites-available/rp_sites"
+      notify: Restart NGINX
+
+    - name: Enable reverse proxy configuration
+      ansible.builtin.file:
+        src: "/etc/nginx/sites-available/rp_sites"
+        dest: "/etc/nginx/sites-enabled/rp_sites"
+        state: link
+      notify: Restart NGINX
+            
+  handlers:
+    - name: Restart NGINX
+      ansible.builtin.service:
+        name: nginx
+        state: restarted

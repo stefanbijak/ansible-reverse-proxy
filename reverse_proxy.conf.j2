@@ -1,0 +1,12 @@
+server {
+    listen 8001;
+    server_name localhost; #or custom ip
+
+    location / {
+        proxy_pass http://10.10.10.10:8091; #dummy ip
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
